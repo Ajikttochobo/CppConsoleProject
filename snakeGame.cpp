@@ -2,11 +2,15 @@
 # include <string>
 # include <vector>
 # include <chrono>
+# include <algorithm>
 
 int main()
 {
     int mapSizeX = 20;
     int mapSizeY = 15;
+    int maxSnakeLength = mapSizeX * mapSizeY;
+
+    bool isWin = false;
     
     char direction = 'r';
     std::vector<std::vector<std::string>> map(mapSizeY, std::vector<std::string>(mapSizeX, "."));
@@ -20,6 +24,7 @@ int main()
     noecho();
     cbreak();
     nodelay(stdscr, TRUE);
+    keypad(stdscr, TRUE);
     
     map[apple.second][apple.first] = "*";
         map[snake[0].second][snake[0].first] = "@";
@@ -67,8 +72,47 @@ int main()
                 snake.insert(snake.begin(), {snake[0].first + 1, snake[0].second});
                 break;
         }
+        
+        bool die = map[snake[0].second][snake[0].first] == "o" || snake[0].first < 0 || snake[0].first >= mapSizeX || snake[0].second < 0 || snake[0].second >= mapSizeY;
 
-        snake.pop_back();
+        if(snake[0] == apple)
+        {
+            apple = {rand() % mapSizeX, rand() % mapSizeY};
+            while (map[apple.second][apple.first] != ".")
+            {
+                apple = {rand() % mapSizeX, rand() % mapSizeY};
+            }
+        }
+        else if(!die)
+        {
+            snake.pop_back();
+        }
+
+        if(snake.size() > maxSnakeLength)
+        {
+            isWin = true;
+        }
+
+        if(die)
+        {
+            for (int i = 0; i < std::size(snake); i++)
+            {
+                map[std::clamp(snake[i].second, 0, mapSizeY - 1)][std::clamp(snake[i].first, 0, mapSizeX - 1)] = "x";
+            }
+            
+            for (int y = 0; y < mapSizeY; y++)
+            {
+                for (int x = 0; x < mapSizeX; x++)
+                {
+                    printw("%s", map[y][x].c_str());
+                    printw(" ");
+                }
+                printw("\n");
+            }
+            refresh();
+            break;
+        }
+
         map = std::vector<std::vector<std::string>>(mapSizeY, std::vector<std::string>(mapSizeX, "."));
         map[apple.second][apple.first] = "*";
         map[snake[0].second][snake[0].first] = "@";
@@ -76,7 +120,7 @@ int main()
         {
             map[snake[i].second][snake[i].first] = "o";
         }
-            //TODO 방향키 안먹는거 해결하기
+
         for (int y = 0; y < mapSizeY; y++)
         {
             for (int x = 0; x < mapSizeX; x++)
@@ -91,6 +135,10 @@ int main()
 
         getch();
     }
+
+    isWin ? printw("You win!") : printw("Game over!");
+    printw("\n");
+    refresh();
 }
 
-// g++ snakeGame.cpp -o snakeGame -lncurses
+// g++ snakeGame.cpp -o snakeGame -lncurses 
