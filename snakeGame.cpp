@@ -4,6 +4,9 @@
 # include <chrono>
 # include <algorithm>
 
+// TODO 이거 밑으로 가서 박으면 게임오버 아니고 Segmentation fault (core dumped) 뜨는거 해결하기
+// TODO 진행방향 정반대방향으로 가는거 막기
+
 int main()
 {
     int mapSizeX = 20;

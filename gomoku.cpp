@@ -78,6 +78,44 @@ int main()
         else
         {
             //여기에 컴퓨터 로직
+            std::vector<std::vector<std::pair<std::pair<int, int>, std::string>>> arrayList;
+            std::vector<std::pair<std::pair<int, int>, std::string>> array = {};
+            std::vector<std::vector<int>> pointMap(15, std::vector<int>(15, 0));
+
+            // 가로줄 전부
+            for (int y = 0; y < 15; y++)
+            {
+                for (int x = 0; x < 15; x++)
+                {
+                    array.push_back({{x, y}, map[y][x]});
+                }
+                arrayList.push_back(array);
+                array.clear();
+            }
+            
+            //세로줄 전부
+            for (int x = 0; x < 15; x++)
+            {
+                for (int y = 0; y < 15; y++)
+                {
+                    array.push_back({{x, y}, map[y][x]});
+                }
+                arrayList.push_back(array);
+                array.clear();  
+            }
+            
+            //우상향 대각선 전부 TODO 고치기
+            for (int x = 0; x < 15; x++)
+            {
+                
+            }
+            for (int y = 0; y < 15; y++)
+            {
+                
+            }
+
+            //우하향 대각선 전부
+
         }
     }    
 }
