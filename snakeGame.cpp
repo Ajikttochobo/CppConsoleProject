@@ -41,21 +41,25 @@ int main()
         switch (getch())
         {
             case KEY_UP:
+                if(direction == 'd') break;
                 direction = 'u';
                 break;
             case KEY_DOWN:
+                if(direction == 'u') break;
                 direction = 'd';
                 break;
             case KEY_LEFT:
+                if(direction == 'r') break;
                 direction = 'l';
                 break;
             case KEY_RIGHT:
+                if(direction == 'l') break;
                 direction = 'r' ;
                 break;
         }
         
         auto currentTime = std::chrono::steady_clock::now();
-        if(lastMoveTime + std::chrono::milliseconds(500) > currentTime)
+        if(lastMoveTime + std::chrono::milliseconds(300) > currentTime)
             continue;
         
         clear();

@@ -104,18 +104,102 @@ int main()
                 array.clear();  
             }
             
-            //우상향 대각선 전부 TODO 고치기
+            //우상향 대각선 전부
             for (int x = 0; x < 15; x++)
             {
+                int coordX = x;
+                int coordY = 14;
                 
+                while(coordX < 15 && coordY >= 0)
+                {
+                    array.push_back({{coordX, coordY}, map[coordY][coordX]});
+                    coordX++;
+                    coordY--;
+                }
+                arrayList.push_back(array);
+                array.clear();
             }
-            for (int y = 0; y < 15; y++)
+            for (int y = 13; y >= 0; y--)
             {
+              int coordX = 14;
+              int coordY = y;
                 
+                while(coordX < 15 && coordY >= 0)
+                {
+                    array.push_back({{coordX, coordY}, map[coordY][coordX]});
+                    coordX++;
+                    coordY--;
+                }
+                arrayList.push_back(array);
+                array.clear();  
             }
-
             //우하향 대각선 전부
+            for (int x = 0; x < 15; x++)
+            {
+                int coordX = x;
+                int coordY = 0;
+                
+                while(coordX < 15 && coordY < 15)
+                {
+                    array.push_back({{coordX, coordY}, map[coordY][coordX]});
+                    coordX++;
+                    coordY++;
+                }
+                arrayList.push_back(array);
+                array.clear();
+            }
+            for (int y = 1; y < 15; y++)
+            {
+                int coordX = 0;
+                int coordY = y;
+                
+                while(coordX < 15 && coordY < 15)
+                {
+                    array.push_back({{coordX, coordY}, map[coordY][coordX]});
+                    coordX++;
+                    coordY++;
+                }
+                arrayList.push_back(array);
+                array.clear();  
+            }
+            
+            std::pair <std::string, int> prevGroup = {"", 0};
+            std::pair <std::string, int> currentGroup = {"", 0};
+            std::pair <std::string, int> nextGroup = {"", 0};
+            
+            std::string currentSign = "";
+            int currentGroupLength = 0;
+            
+            for(int i = 0; i < arrayList.size(); i ++)
+            {
+                for(int j = 0; j < arrayList[i].size(); j ++)
+                {
+                    if(currentSign == "")
+                    {
+                        currentSign = arrayList[i][j].second;
+                        currentGroupLength++;
+                    }
+                    else if(arrayList[i][j].second == currentSign)
+                    {
+                        currentGroupLength++;
+                    }
+                    else
+                    {
+                        if(arrayList[i][j].second != currentSign)
+                        {
+                            currentGroup = {currentSign, currentGroupLength};
+                            currentSign = "";
+                            currentGroupLength = 0;
 
+                            j--;
+                        }
+                        else if(j == arrayList[i].size() - 1)
+                        {
+
+                        }
+                    }
+                }
+            }
         }
     }    
 }
