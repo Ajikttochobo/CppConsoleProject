@@ -164,44 +164,71 @@ int main()
             }
             
             std::pair <std::string, int> prevGroup = {"", 0};
-            std::pair <std::string, int> currentGroup = {"", 0};
+            std::pair <std::string, int> currentGroup = {"Wall", 0};
             std::pair <std::string, int> nextGroup = {"", 0};
+
+            std::vector<std::pair<std::pair<int, int>, int>> currentemptyGroups; // 이번 묶음이 . 으로 이루어져있을때, 즉 빈 공간이 있을때, 그 묶음의 길이를 저장 ((x, y), point)
+
+            // 플레이어가 X, 컴퓨터가 O
             
-            std::string currentSign = "";
-            int currentGroupLength = 0;
+            std::string nextSign = "";
+            int nextGroupLength = 0;
             
-            for(int i = 0; i < arrayList.size(); i ++)
+            for(int i = 0; i < arrayList.size(); i++)
             {
-                for(int j = 0; j < arrayList[i].size(); j ++)
+                for(int j = 0; j < arrayList[i].size(); j++)
                 {
-                    if(currentSign == "")
+                    if(nextSign == "")
                     {
-                        currentSign = arrayList[i][j].second;
-                        currentGroupLength++;
+                        nextSign = arrayList[i][j].second;
+                        nextGroupLength++;
                     }
-                    else if(arrayList[i][j].second == currentSign)
+                    else if(arrayList[i][j].second == nextSign)
                     {
-                        currentGroupLength++;
+                        nextGroupLength++;
                     }
-                    else
+                    else //묶음 다 묶음
                     {
-                        if(arrayList[i][j].second != currentSign)
+                        if(arrayList[i][j].second != nextSign) //단순 다음꺼랑 다른 기호일때
                         {
-                            currentGroup = {currentSign, currentGroupLength};
-                            currentSign = "";
-                            currentGroupLength = 0;
+                            nextGroup = {nextSign, nextGroupLength};
+                            nextSign = "";
+                            nextGroupLength = 0;
 
                             j--;
                         }
-                        else if(j == arrayList[i].size() - 1)
+                        else if(j == arrayList[i].size() - 1) //끝에 닿았을때
                         {
-
+                            nextGroupLength++;
+                            nextGroup = {nextSign, nextGroupLength};
+                            nextSign = "";
+                            nextGroupLength = 0;
                         }
+
+                        if((currentGroup.first == "X" || currentGroup.first == "O") && currentGroup.second >= 5)
+                        {
+                            //TODO 여기에 승리 처리 넣기
+                        }
+                        else if(currentGroup.first == ".")
+                        {
+                            calculatePoint(currentemptyGroups, prevGroup, currentGroup, nextGroup, pointMap);
+                        }
+
+                        prevGroup = currentGroup;
+                        currentGroup = nextGroup;
+                        nextGroup = {"", 0};
                     }
                 }
             }
         }
     }    
+}
+
+void calculatePoint(std::vector<std::pair<std::pair<int, int>, int>> currentemptyGroups, std::pair <std::string, int> prevGroup, std::pair <std::string, int> currentGroup, std::pair <std::string, int> nextGroup, std::vector<std::vector<int>>& pointMap)
+// 인수에 & 붙여서 원본 바꿀 수 있게 하는거
+{
+    //TODO 구현하기
+    if(currentGroup.first != ".") return;
 }
 
 // g++ gomoku.cpp -o gomoku -lncurses 
