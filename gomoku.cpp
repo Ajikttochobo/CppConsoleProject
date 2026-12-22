@@ -3,7 +3,13 @@
 # include <string>
 # include <vector>
 # include <chrono>
+# include <utility>
 
+void calculatePoint(std::vector<std::pair<std::pair<int, int>, int>> currentemptyGroups, 
+    std::pair <std::string, int> prevGroup, 
+    std::pair <std::string, int> currentGroup, 
+    std::pair <std::string, int> nextGroup, 
+    std::vector<std::vector<int>>& pointMap); // main 앞에서 미리 선언해줘야 main 안에서 쓸수 있음
 
 int main()
 {
@@ -121,7 +127,7 @@ int main()
             }
             for (int y = 13; y >= 0; y--)
             {
-              int coordX = 14;
+              int coordX = 0;
               int coordY = y;
                 
                 while(coordX < 15 && coordY >= 0)
@@ -176,20 +182,44 @@ int main()
             
             for(int i = 0; i < arrayList.size(); i++)
             {
+                prevGroup = {"", 0};
+                currentGroup = {"Wall", 0};
+                nextGroup = {"", 0};
+                nextSign = "";
+                nextGroupLength = 0; // 한 어레이 분석 끝낼 때마다 변수 값 리셋
+                
                 for(int j = 0; j < arrayList[i].size(); j++)
                 {
-                    if(nextSign == "")
+                    if(nextSign == "") // 이번 기호묶음 처음 보는거면 
                     {
                         nextSign = arrayList[i][j].second;
                         nextGroupLength++;
                     }
-                    else if(arrayList[i][j].second == nextSign)
+                    else if(arrayList[i][j].second == nextSign) // 이번 기호묶음이랑 다음 기호랑 같은거면
                     {
                         nextGroupLength++;
                     }
                     else //묶음 다 묶음
                     {
-                        if(arrayList[i][j].second != nextSign) //단순 다음꺼랑 다른 기호일때
+                        if(j == arrayList[i].size() - 1) //끝에 닿았을때
+                        {
+                            nextGroupLength++;
+                            nextGroup = {nextSign, nextGroupLength};
+                            nextSign = "";
+                            nextGroupLength = 0;
+                            // 한번 진행하고 한칸 뒤로 옮겨서 다시 진행
+                            currentemptyGroups.clear();
+                            for(int k = j - currentGroup.second + 1; k <= j; k++)
+                            {
+                                currentemptyGroups.push_back({arrayList[i][k].first, 0});
+                            }
+                            calculatePoint(currentemptyGroups, prevGroup, currentGroup, nextGroup, pointMap);
+                            
+                            prevGroup = currentGroup;
+                            currentGroup = nextGroup;
+                            nextGroup = {"Wall", 0};
+                        }
+                        else if(arrayList[i][j].second != nextSign) //단순 다음꺼랑 다른 기호일때
                         {
                             nextGroup = {nextSign, nextGroupLength};
                             nextSign = "";
@@ -197,13 +227,7 @@ int main()
 
                             j--;
                         }
-                        else if(j == arrayList[i].size() - 1) //끝에 닿았을때
-                        {
-                            nextGroupLength++;
-                            nextGroup = {nextSign, nextGroupLength};
-                            nextSign = "";
-                            nextGroupLength = 0;
-                        }
+                        
 
                         if((currentGroup.first == "X" || currentGroup.first == "O") && currentGroup.second >= 5)
                         {
@@ -211,6 +235,11 @@ int main()
                         }
                         else if(currentGroup.first == ".")
                         {
+                            currentemptyGroups.clear();
+                            for(int k = j - currentGroup.second + 1; k <= j; k++)
+                            {
+                                currentemptyGroups.push_back({arrayList[i][k].first, 0});
+                            }
                             calculatePoint(currentemptyGroups, prevGroup, currentGroup, nextGroup, pointMap);
                         }
 
@@ -220,15 +249,21 @@ int main()
                     }
                 }
             }
+
+            //isPlayerTurn = true;
+
         }
     }    
 }
 
-void calculatePoint(std::vector<std::pair<std::pair<int, int>, int>> currentemptyGroups, std::pair <std::string, int> prevGroup, std::pair <std::string, int> currentGroup, std::pair <std::string, int> nextGroup, std::vector<std::vector<int>>& pointMap)
-// 인수에 & 붙여서 원본 바꿀 수 있게 하는거
+void calculatePoint(std::vector<std::pair<std::pair<int, int>, int>> currentemptyGroups, 
+    std::pair <std::string, int> prevGroup, 
+    std::pair <std::string, int> currentGroup, 
+    std::pair <std::string, int> nextGroup, 
+    std::vector<std::vector<int>>& pointMap) // & 붙이는거는 원본을 수정할 수 있게 하는거
 {
     //TODO 구현하기
     if(currentGroup.first != ".") return;
 }
 
-// g++ gomoku.cpp -o gomoku -lncurses 
+// g++ gomoku.cpp -o gomoku -lncurses
